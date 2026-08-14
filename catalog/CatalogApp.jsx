@@ -304,6 +304,17 @@ function App() {
         </button>
       )}
 
+      {/* whatsapp contact button */}
+      <a
+        className="pp-wa-fab"
+        href={`https://wa.me/${DATA.whatsapp}?text=${encodeURIComponent("¡Hola P&P! 👋 Tengo una consulta sobre el catálogo.")}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Consultar por WhatsApp"
+      >
+        <i data-lucide="message-circle"></i>
+      </a>
+
       <OrderDrawer open={drawer} onClose={() => setDrawer(false)} cart={cart} add={add} sub={sub} clear={clear} />
     </React.Fragment>
   );

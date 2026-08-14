@@ -130,6 +130,14 @@
     box-shadow:var(--pp-shadow-lg);align-items:center;gap:9px;}
   .pp-fab i{width:19px;height:19px;}
 
+  /* ---------- whatsapp contact fab ---------- */
+  .pp-wa-fab{position:fixed;right:18px;bottom:18px;z-index:25;width:56px;height:56px;border-radius:50%;
+    background:#1FA855;color:#fff;display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--pp-shadow-lg);transition:background .16s,transform .12s;text-decoration:none;}
+  .pp-wa-fab:hover{background:#178a45;transform:scale(1.05);}
+  .pp-wa-fab:active{transform:scale(.96);}
+  .pp-wa-fab i{width:28px;height:28px;}
+
   /* ---------- drawer ---------- */
   .pp-scrim{position:fixed;inset:0;background:rgba(52,25,11,.5);opacity:0;pointer-events:none;transition:opacity .26s;z-index:40;backdrop-filter:blur(2px);}
   .pp-scrim.on{opacity:1;pointer-events:auto;}
@@ -184,6 +192,8 @@
     .pp-hero__stats{width:100%;}
     .pp-hero__stats div{flex:1;}
     .pp-fab{display:flex;}
+    .pp-wa-fab{width:48px;height:48px;bottom:84px;}
+    .pp-wa-fab i{width:24px;height:24px;}
     .pp-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;}}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de Administración · P&P Distribuidora</title>
+<link rel="stylesheet" href="colors_and_type.css">
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:var(--pp-cream);font-family:var(--pp-font-brand);color:var(--pp-brown-800);-webkit-font-smoothing:antialiased;}
+  #root{min-height:100vh;}
+  button{font-family:inherit;}
+  a{color:inherit;}
+
+  /* ---------- login ---------- */
+  .ad-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .ad-login__card{background:var(--pp-cream-card);border:1.5px solid var(--pp-cream-300);border-radius:var(--pp-radius-lg);
+    padding:36px 32px;width:100%;max-width:380px;box-shadow:var(--pp-shadow-md);}
+  .ad-login__card img{height:44px;display:block;margin:0 auto 16px;}
+  .ad-login__card h1{font-size:20px;font-weight:700;color:var(--pp-brown-900);text-align:center;margin:0 0 4px;}
+  .ad-login__card p{font-size:13.5px;color:var(--pp-ink-soft);text-align:center;margin:0 0 22px;}
+  .ad-error{background:rgba(192,83,28,.1);color:var(--pp-terracotta-600);font-size:13.5px;font-weight:600;
+    border-radius:12px;padding:10px 14px;margin-bottom:14px;text-align:center;}
+
+  /* ---------- shell ---------- */
+  .ad-header{position:sticky;top:0;z-index:20;background:rgba(245,236,219,.95);backdrop-filter:blur(10px);
+    border-bottom:1.5px solid var(--pp-cream-300);}
+  .ad-header__inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:14px 24px;}
+  .ad-header__inner img{height:36px;}
+  .ad-header__title{font-weight:700;font-size:17px;color:var(--pp-brown-900);flex:1;}
+  .ad-logout{background:none;border:1.5px solid var(--pp-cream-300);cursor:pointer;color:var(--pp-brown-700);
+    font-weight:600;font-size:13.5px;border-radius:var(--pp-radius-pill);padding:8px 16px;}
+  .ad-logout:hover{border-color:var(--pp-terracotta);color:var(--pp-terracotta);}
+
+  .ad-tabs{max-width:1100px;margin:0 auto;display:flex;gap:8px;padding:16px 24px 0;}
+  .ad-tab{border:none;background:none;cursor:pointer;font-weight:600;font-size:15px;color:var(--pp-ink-soft);
+    padding:10px 4px;border-bottom:3px solid transparent;}
+  .ad-tab.on{color:var(--pp-terracotta);border-color:var(--pp-terracotta);}
+
+  .ad-main{max-width:1100px;margin:0 auto;padding:20px 24px 60px;}
+
+  /* ---------- productos ---------- */
+  .ad-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap;}
+  .ad-toolbar input{flex:1;min-width:180px;border:2px solid var(--pp-cream-300);border-radius:var(--pp-radius-pill);
+    padding:10px 16px;font-size:14.5px;background:#fff;outline:none;}
+  .ad-toolbar input:focus{border-color:var(--pp-terracotta);}
+  .ad-btn{display:inline-flex;align-items:center;gap:8px;background:var(--pp-terracotta);color:#fff;border:none;
+    cursor:pointer;font-weight:600;font-size:14.5px;border-radius:var(--pp-radius-pill);padding:11px 20px;white-space:nowrap;}
+  .ad-btn:hover{background:var(--pp-terracotta-600);}
+  .ad-btn.secondary{background:none;color:var(--pp-brown-700);border:1.5px solid var(--pp-cream-300);}
+  .ad-btn.secondary:hover{border-color:var(--pp-terracotta);color:var(--pp-terracotta);}
+  .ad-btn.danger{background:none;color:#B23A2E;border:1.5px solid rgba(178,58,46,.35);}
+  .ad-btn.danger:hover{background:rgba(178,58,46,.08);}
+  .ad-btn:disabled{opacity:.55;cursor:not-allowed;}
+
+  .ad-table{width:100%;border-collapse:collapse;background:var(--pp-cream-card);border:1.5px solid var(--pp-cream-300);
+    border-radius:var(--pp-radius-lg);overflow:hidden;}
+  .ad-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--pp-ink-soft);
+    padding:12px 14px;border-bottom:1.5px solid var(--pp-cream-300);}
+  .ad-table td{padding:11px 14px;font-size:14px;border-bottom:1.5px solid var(--pp-cream-200);vertical-align:middle;}
+  .ad-table tr:last-child td{border-bottom:none;}
+  .ad-table tr.inactive{opacity:.5;}
+  .ad-pimg{width:38px;height:38px;border-radius:9px;background:#fff;border:1.5px solid var(--pp-cream-200);object-fit:contain;
+    mix-blend-mode:multiply;}
+  .ad-pname{font-weight:600;color:var(--pp-brown-900);}
+  .ad-pbrand{font-size:12px;color:var(--pp-ink-soft);}
+  .ad-badge{font-size:11px;font-weight:700;border-radius:var(--pp-radius-pill);padding:3px 10px;background:rgba(94,140,58,.14);color:var(--pp-leaf-700);}
+  .ad-badge.off{background:rgba(107,86,64,.14);color:var(--pp-ink-soft);}
+  .ad-rowbtns{display:flex;gap:6px;justify-content:flex-end;}
+  .ad-iconbtn{width:32px;height:32px;border-radius:9px;border:1.5px solid var(--pp-cream-300);background:#fff;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;color:var(--pp-brown-700);}
+  .ad-iconbtn:hover{border-color:var(--pp-terracotta);color:var(--pp-terracotta);}
+  .ad-iconbtn i{width:16px;height:16px;}
+
+  /* ---------- drawer / form ---------- */
+  .ad-scrim{position:fixed;inset:0;background:rgba(52,25,11,.5);opacity:0;pointer-events:none;transition:opacity .22s;z-index:40;}
+  .ad-scrim.on{opacity:1;pointer-events:auto;}
+  .ad-drawer{position:fixed;top:0;right:0;height:100%;width:460px;max-width:94vw;background:var(--pp-cream);z-index:50;
+    transform:translateX(100%);transition:transform .28s var(--pp-ease-out);display:flex;flex-direction:column;box-shadow:var(--pp-shadow-lg);}
+  .ad-drawer.on{transform:translateX(0);}
+  .ad-drawer__head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 14px;border-bottom:1.5px solid var(--pp-cream-300);}
+  .ad-drawer__head h2{margin:0;font-size:19px;font-weight:700;color:var(--pp-brown-900);}
+  .ad-drawer__body{flex:1;overflow-y:auto;padding:16px 22px;}
+  .ad-drawer__foot{padding:16px 22px;border-top:1.5px solid var(--pp-cream-300);display:flex;gap:10px;}
+
+  .ad-field{margin-bottom:14px;}
+  .ad-field label{display:block;font-size:12.5px;font-weight:600;color:var(--pp-brown-700);margin-bottom:5px;}
+  .ad-field input,.ad-field select,.ad-field textarea{width:100%;border:2px solid var(--pp-cream-300);border-radius:12px;
+    padding:10px 14px;font-size:14.5px;color:var(--pp-brown-900);background:#fff;outline:none;font-family:inherit;}
+  .ad-field textarea{resize:vertical;min-height:56px;}
+  .ad-field input:focus,.ad-field select:focus,.ad-field textarea:focus{border-color:var(--pp-terracotta);}
+  .ad-field small{display:block;margin-top:5px;font-size:12px;color:var(--pp-ink-soft);}
+  .ad-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .ad-imgpreview{width:64px;height:64px;border-radius:12px;background:#fff;border:1.5px solid var(--pp-cream-300);
+    object-fit:contain;mix-blend-mode:multiply;margin-bottom:8px;}
+
+  .ad-varlist{display:flex;flex-direction:column;gap:8px;}
+  .ad-varrow{display:flex;gap:8px;align-items:center;}
+  .ad-varrow input{flex:1;}
+  .ad-varrow input.ad-varprice{flex:0 0 100px;}
+
+  .ad-checkrow{display:flex;align-items:center;gap:9px;}
+  .ad-checkrow input{width:auto;}
+
+  /* ---------- ventas ---------- */
+  .ad-stats{display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap;}
+  .ad-stat{flex:1;min-width:150px;background:var(--pp-cream-card);border:1.5px solid var(--pp-cream-300);border-radius:var(--pp-radius-lg);
+    padding:16px 20px;}
+  .ad-stat strong{display:block;font-size:26px;font-weight:700;color:var(--pp-terracotta);}
+  .ad-stat span{font-size:13px;color:var(--pp-ink-soft);}
+
+  .ad-order{background:var(--pp-cream-card);border:1.5px solid var(--pp-cream-300);border-radius:var(--pp-radius-md);
+    margin-bottom:10px;overflow:hidden;}
+  .ad-order__head{display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer;}
+  .ad-order__head b{color:var(--pp-brown-900);}
+  .ad-order__meta{flex:1;font-size:13px;color:var(--pp-ink-soft);}
+  .ad-order__total{font-weight:700;color:var(--pp-terracotta);}
+  .ad-order__body{padding:0 16px 14px;border-top:1.5px dashed var(--pp-cream-300);}
+  .ad-order__item{display:flex;justify-content:space-between;font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--pp-cream-200);}
+  .ad-order__item:last-child{border-bottom:none;}
+
+  .ad-empty{text-align:center;color:var(--pp-ink-soft);padding:50px 20px;}
+  .ad-empty i{width:40px;height:40px;color:var(--pp-cream-300);}
+  .ad-loading{text-align:center;color:var(--pp-ink-soft);padding:60px 20px;font-size:14.5px;}
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script src="catalog/supabaseClient.js"></script>
+<script type="text/babel" src="admin/AdminApp.jsx"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>window.addEventListener("load", () => setTimeout(() => lucide.createIcons(), 250));</script>
+</body>
+</html>

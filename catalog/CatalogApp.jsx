@@ -119,6 +119,21 @@ function OrderDrawer({ open, onClose, cart, add, sub, clear }) {
     return `https://wa.me/${DATA.whatsapp}?text=${encodeURIComponent(msg)}`;
   };
 
+  // Registra el pedido en Supabase para el panel de ventas. No bloquea el envío
+  // real por WhatsApp: si falla el insert, el link igual se abre.
+  const logOrder = () => {
+    window.pypSupabase.from("orders").insert({
+      items: items.map(({ p, variant, q, unitPrice, lineTotal }) => ({
+        product_id: p.id, name: p.name, brand: p.brand, variant: variant || null,
+        qty: q, unit_price: unitPrice, line_total: lineTotal,
+      })),
+      total,
+      comercio: comercio || null,
+      zona: zona || null,
+      comentario: comentario || null,
+    }).then(({ error }) => { if (error) console.error("No se pudo registrar el pedido:", error); });
+  };
+
   return (
     <React.Fragment>
       <div className={"pp-scrim" + (open ? " on" : "")} onClick={onClose}></div>
@@ -169,7 +184,7 @@ function OrderDrawer({ open, onClose, cart, add, sub, clear }) {
               <label>Comentario (opcional)</label>
               <textarea value={comentario} onChange={e => setComentario(e.target.value)} placeholder="Ej: Preferís horario de entrega, aclaración del pedido, etc." rows={3} />
             </div>
-            <a className="pp-wa" href={waMsg()} target="_blank" rel="noopener noreferrer">
+            <a className="pp-wa" href={waMsg()} target="_blank" rel="noopener noreferrer" onClick={logOrder}>
               <i data-lucide="message-circle"></i> Enviar pedido por WhatsApp
             </a>
             <button className="pp-clear" onClick={clear}>Vaciar pedido</button>
@@ -216,7 +231,7 @@ function App() {
       <header className="pp-header">
         <div className="pp-header__inner">
           <div className="pp-brand">
-            <img src={window.PYP_RES("assets/logo-truck-full-pub.png")} alt="P&P Distribuidora" />
+            <img src="assets/logo-truck-full-pub.png" alt="P&P Distribuidora" />
             <div>
               <div className="pp-brand__name">Catálogo Mayorista</div>
               <div className="pp-brand__sub">P&amp;P Distribuidora · Zona Sur</div>

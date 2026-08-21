@@ -321,11 +321,96 @@ function ProductsTab() {
   );
 }
 
+/* ---------- exportar ventas a PDF ---------- */
+function loadImageAsDataUrl(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width; canvas.height = img.height;
+      canvas.getContext("2d").drawImage(img, 0, 0);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+async function exportOrdersPdf(orders, { rangeLabel, search }) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const marginX = 14;
+  let y = 18;
+
+  try {
+    const logo = await loadImageAsDataUrl("assets/logo-truck-full-pub.png");
+    doc.addImage(logo, "PNG", marginX, 10, 16, 16);
+  } catch (e) { /* si no carga el logo, seguimos sin él */ }
+
+  doc.setFontSize(16);
+  doc.setTextColor(52, 25, 11);
+  doc.text("P&P Distribuidora · Reporte de ventas", marginX + 20, 18);
+  doc.setFontSize(10);
+  doc.setTextColor(107, 86, 64);
+  doc.text(`${rangeLabel}${search ? ` · Búsqueda: "${search}"` : ""}`, marginX + 20, 24);
+  doc.text(`Generado: ${new Date().toLocaleString("es-AR")}`, marginX + 20, 29);
+
+  y = 40;
+  const total = orders.reduce((a, o) => a + Number(o.total), 0);
+  doc.setFontSize(11);
+  doc.setTextColor(192, 83, 28);
+  doc.text(`${orders.length} pedido${orders.length === 1 ? "" : "s"} · Total: ${formatPrice(total)}`, marginX, y);
+  y += 8;
+
+  doc.setDrawColor(228, 210, 180);
+  doc.line(marginX, y, 196, y);
+  y += 6;
+
+  doc.setFontSize(9.5);
+  orders.forEach(o => {
+    if (y > 275) { doc.addPage(); y = 18; }
+    const date = new Date(o.created_at).toLocaleString("es-AR");
+    doc.setTextColor(52, 25, 11);
+    doc.setFont(undefined, "bold");
+    doc.text(o.comercio || "Sin nombre de comercio", marginX, y);
+    doc.setFont(undefined, "normal");
+    doc.setTextColor(107, 86, 64);
+    doc.text(date + (o.zona ? ` · ${o.zona}` : ""), marginX, y + 4.5);
+    doc.setTextColor(192, 83, 28);
+    doc.text(formatPrice(o.total), 196, y, { align: "right" });
+    y += 9;
+    (o.items || []).forEach(it => {
+      if (y > 278) { doc.addPage(); y = 18; }
+      doc.setTextColor(67, 33, 15);
+      const label = `${it.qty}x ${it.name}${it.variant ? ` · ${it.variant}` : ""} (${it.brand})`;
+      doc.text(label, marginX + 4, y);
+      if (it.line_total != null) doc.text(formatPrice(it.line_total), 196, y, { align: "right" });
+      y += 4.5;
+    });
+    y += 4;
+  });
+
+  doc.save(`pyp-ventas-${new Date().toISOString().slice(0, 10)}.pdf`);
+}
+
 /* ---------- tab ventas ---------- */
+const DATE_PRESETS = [
+  { id: "7d", label: "Últimos 7 días" },
+  { id: "30d", label: "Últimos 30 días" },
+  { id: "all", label: "Todo el historial" },
+  { id: "custom", label: "Rango personalizado" },
+];
+
 function SalesTab() {
   const [orders, setOrders] = useState(null);
   const [open, setOpen] = useState(null);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [preset, setPreset] = useState("7d");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -335,6 +420,36 @@ function SalesTab() {
     })();
   }, []);
   useEffect(() => { const t = setTimeout(() => window.lucide && lucide.createIcons(), 20); return () => clearTimeout(t); });
+
+  const range = useMemo(() => {
+    const now = new Date();
+    if (preset === "7d") { const from = new Date(now); from.setDate(from.getDate() - 6); from.setHours(0, 0, 0, 0); return { from, to: null }; }
+    if (preset === "30d") { const from = new Date(now); from.setDate(from.getDate() - 29); from.setHours(0, 0, 0, 0); return { from, to: null }; }
+    if (preset === "custom") {
+      const from = dateFrom ? new Date(dateFrom + "T00:00:00") : null;
+      const to = dateTo ? new Date(dateTo + "T23:59:59") : null;
+      return { from, to };
+    }
+    return { from: null, to: null }; // "all"
+  }, [preset, dateFrom, dateTo]);
+
+  const rangeLabel = useMemo(() => {
+    const p = DATE_PRESETS.find(x => x.id === preset);
+    if (preset !== "custom") return p.label;
+    if (dateFrom && dateTo) return `Del ${dateFrom} al ${dateTo}`;
+    if (dateFrom) return `Desde el ${dateFrom}`;
+    if (dateTo) return `Hasta el ${dateTo}`;
+    return "Rango personalizado";
+  }, [preset, dateFrom, dateTo]);
+
+  const q = search.trim().toLowerCase();
+  const filteredOrders = useMemo(() => (orders || []).filter(o => {
+    const d = new Date(o.created_at);
+    if (range.from && d < range.from) return false;
+    if (range.to && d > range.to) return false;
+    if (q && !(o.comercio || "").toLowerCase().includes(q)) return false;
+    return true;
+  }), [orders, range, q]);
 
   const stats = useMemo(() => {
     if (!orders) return null;
@@ -350,6 +465,12 @@ function SalesTab() {
     return { today, week };
   }, [orders]);
 
+  const handleExport = async () => {
+    setExporting(true);
+    try { await exportOrdersPdf(filteredOrders, { rangeLabel, search: search.trim() }); }
+    finally { setExporting(false); }
+  };
+
   return (
     <div>
       {error && <div className="ad-error">{error}</div>}
@@ -357,6 +478,22 @@ function SalesTab() {
         <div className="ad-loading">Cargando pedidos…</div>
       ) : (
         <React.Fragment>
+          <div className="ad-salesbar">
+            <input type="text" placeholder="Buscar por comercio…" value={search} onChange={e => setSearch(e.target.value)} />
+            <select value={preset} onChange={e => setPreset(e.target.value)}>
+              {DATE_PRESETS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
+            {preset === "custom" && (
+              <React.Fragment>
+                <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+                <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} />
+              </React.Fragment>
+            )}
+            <button className="ad-btn secondary" onClick={handleExport} disabled={exporting || filteredOrders.length === 0}>
+              <i data-lucide="file-down"></i> {exporting ? "Generando…" : "Exportar PDF"}
+            </button>
+          </div>
+
           <div className="ad-stats">
             <div className="ad-stat"><strong>{stats.today.count}</strong><span>pedidos hoy</span></div>
             <div className="ad-stat"><strong>{formatPrice(stats.today.total)}</strong><span>total hoy</span></div>
@@ -364,9 +501,9 @@ function SalesTab() {
             <div className="ad-stat"><strong>{formatPrice(stats.week.total)}</strong><span>total últimos 7 días</span></div>
           </div>
 
-          {orders.length === 0 ? (
-            <div className="ad-empty"><i data-lucide="inbox"></i><p>Todavía no llegaron pedidos.</p></div>
-          ) : orders.map(o => {
+          {filteredOrders.length === 0 ? (
+            <div className="ad-empty"><i data-lucide="inbox"></i><p>No hay pedidos para este filtro.</p></div>
+          ) : filteredOrders.map(o => {
             const isOpen = open === o.id;
             const date = new Date(o.created_at);
             return (

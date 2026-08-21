@@ -86,6 +86,8 @@ function OrderDrawer({ open, onClose, cart, add, sub, clear }) {
   const [comercio, setComercio] = useState(() => localStorage.getItem("pyp_comercio") || "");
   const [zona, setZona] = useState(() => localStorage.getItem("pyp_zona") || "");
   const [comentario, setComentario] = useState(() => localStorage.getItem("pyp_comentario") || "");
+  const [comercioError, setComercioError] = useState(false);
+  const comercioRef = useRef(null);
   useEffect(() => { localStorage.setItem("pyp_comercio", comercio); }, [comercio]);
   useEffect(() => { localStorage.setItem("pyp_zona", zona); }, [zona]);
   useEffect(() => { localStorage.setItem("pyp_comentario", comentario); }, [comentario]);
@@ -134,6 +136,16 @@ function OrderDrawer({ open, onClose, cart, add, sub, clear }) {
     }).then(({ error }) => { if (error) console.error("No se pudo registrar el pedido:", error); });
   };
 
+  const handleSendClick = e => {
+    if (!comercio.trim()) {
+      e.preventDefault();
+      setComercioError(true);
+      comercioRef.current && comercioRef.current.focus();
+      return;
+    }
+    logOrder();
+  };
+
   return (
     <React.Fragment>
       <div className={"pp-scrim" + (open ? " on" : "")} onClick={onClose}></div>
@@ -173,8 +185,15 @@ function OrderDrawer({ open, onClose, cart, add, sub, clear }) {
           <div className="pp-drawer__foot">
             <div className="pp-total"><span>Total del pedido</span><strong>{formatPrice(total)}</strong></div>
             <div className="pp-field">
-              <label>Nombre del comercio</label>
-              <input value={comercio} onChange={e => setComercio(e.target.value)} placeholder="Ej: Dietética La Huerta" />
+              <label>Nombre del comercio *</label>
+              <input
+                ref={comercioRef}
+                value={comercio}
+                onChange={e => { setComercio(e.target.value); if (comercioError) setComercioError(false); }}
+                placeholder="Ej: Dietética La Huerta"
+                style={comercioError ? { borderColor: "#B23A2E" } : undefined}
+              />
+              {comercioError && <p className="pp-note" style={{ color: "#B23A2E", textAlign: "left", margin: "4px 0 0" }}>Contanos el nombre de tu comercio para poder identificar el pedido.</p>}
             </div>
             <div className="pp-field">
               <label>Zona / localidad</label>
@@ -184,7 +203,7 @@ function OrderDrawer({ open, onClose, cart, add, sub, clear }) {
               <label>Comentario (opcional)</label>
               <textarea value={comentario} onChange={e => setComentario(e.target.value)} placeholder="Ej: Preferís horario de entrega, aclaración del pedido, etc." rows={3} />
             </div>
-            <a className="pp-wa" href={waMsg()} target="_blank" rel="noopener noreferrer" onClick={logOrder}>
+            <a className="pp-wa" href={waMsg()} target="_blank" rel="noopener noreferrer" onClick={handleSendClick}>
               <i data-lucide="message-circle"></i> Enviar pedido por WhatsApp
             </a>
             <button className="pp-clear" onClick={clear}>Vaciar pedido</button>

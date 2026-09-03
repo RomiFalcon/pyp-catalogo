@@ -38,21 +38,21 @@ function Login({ onLoggedIn }) {
   };
 
   return (
-    <div className="ad-login">
-      <form className="ad-login__card" onSubmit={submit}>
+    <div className="pnl-login">
+      <form className="pnl-login__card" onSubmit={submit}>
         <img src="assets/logo-truck-full-pub.png" alt="P&P Distribuidora" />
         <h1>Panel de administración</h1>
         <p>Ingresá con tu usuario para gestionar el catálogo y ver los pedidos.</p>
-        {error && <div className="ad-error">{error}</div>}
-        <div className="ad-field">
+        {error && <div className="pnl-error">{error}</div>}
+        <div className="pnl-field">
           <label>Email</label>
           <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="admin@pypdistri.com" />
         </div>
-        <div className="ad-field">
+        <div className="pnl-field">
           <label>Contraseña</label>
           <input type="password" required value={password} onChange={e => setPassword(e.target.value)} />
         </div>
-        <button className="ad-btn" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>
+        <button className="pnl-btn" type="submit" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>
           {busy ? "Ingresando…" : "Ingresar"}
         </button>
       </form>
@@ -70,15 +70,15 @@ function VariantEditor({ variants, onChange }) {
   const add = () => onChange([...rows, { name: "", price: "" }]);
   const remove = i => onChange(rows.filter((_, idx) => idx !== i));
   return (
-    <div className="ad-varlist">
+    <div className="pnl-varlist">
       {rows.map((r, i) => (
-        <div className="ad-varrow" key={i}>
+        <div className="pnl-varrow" key={i}>
           <input placeholder="Nombre de la variante" value={r.name || ""} onChange={e => update(i, { name: e.target.value })} />
-          <input className="ad-varprice" type="number" placeholder="Precio (opc.)" value={r.price ?? ""} onChange={e => update(i, { price: e.target.value })} />
-          <button type="button" className="ad-iconbtn" onClick={() => remove(i)} aria-label="Quitar"><i data-lucide="x"></i></button>
+          <input className="pnl-varprice" type="number" placeholder="Precio (opc.)" value={r.price ?? ""} onChange={e => update(i, { price: e.target.value })} />
+          <button type="button" className="pnl-iconbtn" onClick={() => remove(i)} aria-label="Quitar"><i data-lucide="x"></i></button>
         </div>
       ))}
-      <button type="button" className="ad-btn secondary" onClick={add}><i data-lucide="plus"></i> Agregar variante</button>
+      <button type="button" className="pnl-btn secondary" onClick={add}><i data-lucide="plus"></i> Agregar variante</button>
     </div>
   );
 }
@@ -148,68 +148,68 @@ function ProductForm({ product, onClose, onSaved }) {
 
   return (
     <React.Fragment>
-      <div className="ad-scrim on" onClick={onClose}></div>
-      <aside className="ad-drawer on">
+      <div className="pnl-scrim on" onClick={onClose}></div>
+      <aside className="pnl-drawer on">
         <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-          <div className="ad-drawer__head">
+          <div className="pnl-drawer__head">
             <h2>{isNew ? "Nuevo producto" : "Editar producto"}</h2>
-            <button type="button" className="ad-iconbtn" onClick={onClose} aria-label="Cerrar"><i data-lucide="x"></i></button>
+            <button type="button" className="pnl-iconbtn" onClick={onClose} aria-label="Cerrar"><i data-lucide="x"></i></button>
           </div>
-          <div className="ad-drawer__body">
-            {error && <div className="ad-error">{error}</div>}
+          <div className="pnl-drawer__body">
+            {error && <div className="pnl-error">{error}</div>}
 
-            {form.img && <img className="ad-imgpreview" src={form.img} alt="" />}
-            <div className="ad-field">
+            {form.img && <img className="pnl-imgpreview" src={form.img} alt="" />}
+            <div className="pnl-field">
               <label>Foto del producto</label>
               <input type="file" accept="image/*" onChange={e => e.target.files[0] && uploadImage(e.target.files[0])} />
               {uploading && <small>Subiendo imagen…</small>}
             </div>
 
-            <div className="ad-row2">
-              <div className="ad-field">
+            <div className="pnl-row2">
+              <div className="pnl-field">
                 <label>Categoría</label>
                 <select value={form.cat} onChange={e => set({ cat: e.target.value })}>
                   {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </div>
-              <div className="ad-field">
+              <div className="pnl-field">
                 <label>Marca</label>
                 <input required value={form.brand} onChange={e => set({ brand: e.target.value })} />
               </div>
             </div>
 
-            <div className="ad-field">
+            <div className="pnl-field">
               <label>Nombre del producto</label>
               <input required value={form.name} onChange={e => set({ name: e.target.value })} />
             </div>
 
             {isNew && (
-              <div className="ad-field">
+              <div className="pnl-field">
                 <label>ID (se genera solo si lo dejás vacío)</label>
                 <input value={form.id} onChange={e => set({ id: e.target.value })} placeholder={slugify(form.name) || "ej: mm-integral"} />
                 <small>Usá minúsculas y guiones, no se puede cambiar después.</small>
               </div>
             )}
 
-            <div className="ad-field">
+            <div className="pnl-field">
               <label>Descripción</label>
               <textarea value={form.description} onChange={e => set({ description: e.target.value })} rows={3} />
             </div>
 
-            <div className="ad-field">
+            <div className="pnl-field">
               <label>Tags (separados por coma)</label>
               <input value={form.tags} onChange={e => set({ tags: e.target.value })} placeholder="Artesanal, x12, Sin conservantes" />
             </div>
 
-            <div className="ad-field">
-              <div className="ad-checkrow">
+            <div className="pnl-field">
+              <div className="pnl-checkrow">
                 <input type="checkbox" id="useVariants" checked={useVariants} onChange={e => setUseVariants(e.target.checked)} />
                 <label htmlFor="useVariants" style={{ margin: 0 }}>Este producto tiene variantes (sabor/tamaño a elegir)</label>
               </div>
             </div>
 
             {useVariants ? (
-              <div className="ad-field">
+              <div className="pnl-field">
                 <label>Variantes</label>
                 <VariantEditor variants={form.variants} onChange={v => set({ variants: v })} />
                 <small>Si una variante no tiene precio propio, se usa el precio base de abajo (dejalo vacío si cada variante tiene el suyo).</small>
@@ -217,24 +217,24 @@ function ProductForm({ product, onClose, onSaved }) {
             ) : null}
 
             {!useVariants && (
-              <div className="ad-field">
+              <div className="pnl-field">
                 <label>Precio (ARS)</label>
                 <input type="number" value={form.price} onChange={e => set({ price: e.target.value })} />
               </div>
             )}
 
             {!isNew && (
-              <div className="ad-field">
-                <div className="ad-checkrow">
+              <div className="pnl-field">
+                <div className="pnl-checkrow">
                   <input type="checkbox" id="active" checked={form.active} onChange={e => set({ active: e.target.checked })} />
                   <label htmlFor="active" style={{ margin: 0 }}>Visible en el catálogo</label>
                 </div>
               </div>
             )}
           </div>
-          <div className="ad-drawer__foot">
-            <button type="button" className="ad-btn secondary" onClick={onClose} style={{ flex: 1, justifyContent: "center" }}>Cancelar</button>
-            <button type="submit" className="ad-btn" disabled={saving || uploading} style={{ flex: 1, justifyContent: "center" }}>
+          <div className="pnl-drawer__foot">
+            <button type="button" className="pnl-btn secondary" onClick={onClose} style={{ flex: 1, justifyContent: "center" }}>Cancelar</button>
+            <button type="submit" className="pnl-btn" disabled={saving || uploading} style={{ flex: 1, justifyContent: "center" }}>
               {saving ? "Guardando…" : "Guardar"}
             </button>
           </div>
@@ -272,35 +272,35 @@ function ProductsTab() {
 
   return (
     <div>
-      <div className="ad-toolbar">
+      <div className="pnl-toolbar">
         <input placeholder="Buscar producto…" value={query} onChange={e => setQuery(e.target.value)} />
-        <button className="ad-btn" onClick={() => setEditing({})}><i data-lucide="plus"></i> Nuevo producto</button>
+        <button className="pnl-btn" onClick={() => setEditing({})}><i data-lucide="plus"></i> Nuevo producto</button>
       </div>
-      {error && <div className="ad-error">{error}</div>}
+      {error && <div className="pnl-error">{error}</div>}
       {products === null ? (
-        <div className="ad-loading">Cargando productos…</div>
+        <div className="pnl-loading">Cargando productos…</div>
       ) : filtered.length === 0 ? (
-        <div className="ad-empty"><i data-lucide="package-search"></i><p>No hay productos.</p></div>
+        <div className="pnl-empty"><i data-lucide="package-search"></i><p>No hay productos.</p></div>
       ) : (
-        <table className="ad-table">
+        <table className="pnl-table">
           <thead>
             <tr><th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Estado</th><th></th></tr>
           </thead>
           <tbody>
             {filtered.map(p => (
               <tr key={p.id} className={p.active ? "" : "inactive"}>
-                <td>{p.img ? <img className="ad-pimg" src={p.img} alt="" /> : null}</td>
+                <td>{p.img ? <img className="pnl-pimg" src={p.img} alt="" /> : null}</td>
                 <td>
-                  <div className="ad-pname">{p.name}</div>
-                  <div className="ad-pbrand">{p.brand}</div>
+                  <div className="pnl-pname">{p.name}</div>
+                  <div className="pnl-pbrand">{p.brand}</div>
                 </td>
                 <td>{CATEGORIES.find(c => c.id === p.cat)?.name || p.cat}</td>
                 <td>{p.price != null ? formatPrice(p.price) : (p.variants ? "Según variante" : "—")}</td>
-                <td><span className={"ad-badge" + (p.active ? "" : " off")}>{p.active ? "Activo" : "Oculto"}</span></td>
+                <td><span className={"pnl-badge" + (p.active ? "" : " off")}>{p.active ? "Activo" : "Oculto"}</span></td>
                 <td>
-                  <div className="ad-rowbtns">
-                    <button className="ad-iconbtn" onClick={() => setEditing(p)} aria-label="Editar"><i data-lucide="pencil"></i></button>
-                    <button className="ad-iconbtn" onClick={() => toggleActive(p)} aria-label={p.active ? "Ocultar" : "Mostrar"}>
+                  <div className="pnl-rowbtns">
+                    <button className="pnl-iconbtn" onClick={() => setEditing(p)} aria-label="Editar"><i data-lucide="pencil"></i></button>
+                    <button className="pnl-iconbtn" onClick={() => toggleActive(p)} aria-label={p.active ? "Ocultar" : "Mostrar"}>
                       <i data-lucide={p.active ? "eye-off" : "eye"}></i>
                     </button>
                   </div>
@@ -473,12 +473,12 @@ function SalesTab() {
 
   return (
     <div>
-      {error && <div className="ad-error">{error}</div>}
+      {error && <div className="pnl-error">{error}</div>}
       {orders === null ? (
-        <div className="ad-loading">Cargando pedidos…</div>
+        <div className="pnl-loading">Cargando pedidos…</div>
       ) : (
         <React.Fragment>
-          <div className="ad-salesbar">
+          <div className="pnl-salesbar">
             <input type="text" placeholder="Buscar por comercio…" value={search} onChange={e => setSearch(e.target.value)} />
             <select value={preset} onChange={e => setPreset(e.target.value)}>
               {DATE_PRESETS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
@@ -489,42 +489,42 @@ function SalesTab() {
                 <input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} />
               </React.Fragment>
             )}
-            <button className="ad-btn secondary" onClick={handleExport} disabled={exporting || filteredOrders.length === 0}>
+            <button className="pnl-btn secondary" onClick={handleExport} disabled={exporting || filteredOrders.length === 0}>
               <i data-lucide="file-down"></i> {exporting ? "Generando…" : "Exportar PDF"}
             </button>
           </div>
 
-          <div className="ad-stats">
-            <div className="ad-stat"><strong>{stats.today.count}</strong><span>pedidos hoy</span></div>
-            <div className="ad-stat"><strong>{formatPrice(stats.today.total)}</strong><span>total hoy</span></div>
-            <div className="ad-stat"><strong>{stats.week.count}</strong><span>pedidos últimos 7 días</span></div>
-            <div className="ad-stat"><strong>{formatPrice(stats.week.total)}</strong><span>total últimos 7 días</span></div>
+          <div className="pnl-stats">
+            <div className="pnl-stat"><strong>{stats.today.count}</strong><span>pedidos hoy</span></div>
+            <div className="pnl-stat"><strong>{formatPrice(stats.today.total)}</strong><span>total hoy</span></div>
+            <div className="pnl-stat"><strong>{stats.week.count}</strong><span>pedidos últimos 7 días</span></div>
+            <div className="pnl-stat"><strong>{formatPrice(stats.week.total)}</strong><span>total últimos 7 días</span></div>
           </div>
 
           {filteredOrders.length === 0 ? (
-            <div className="ad-empty"><i data-lucide="inbox"></i><p>No hay pedidos para este filtro.</p></div>
+            <div className="pnl-empty"><i data-lucide="inbox"></i><p>No hay pedidos para este filtro.</p></div>
           ) : filteredOrders.map(o => {
             const isOpen = open === o.id;
             const date = new Date(o.created_at);
             return (
-              <div className="ad-order" key={o.id}>
-                <div className="ad-order__head" onClick={() => setOpen(isOpen ? null : o.id)}>
+              <div className="pnl-order" key={o.id}>
+                <div className="pnl-order__head" onClick={() => setOpen(isOpen ? null : o.id)}>
                   <i data-lucide={isOpen ? "chevron-down" : "chevron-right"}></i>
-                  <div className="ad-order__meta">
+                  <div className="pnl-order__meta">
                     <b>{o.comercio || "Sin nombre de comercio"}</b>{o.zona ? ` · ${o.zona}` : ""}
                     <br />{date.toLocaleString("es-AR")}
                   </div>
-                  <div className="ad-order__total">{formatPrice(o.total)}</div>
+                  <div className="pnl-order__total">{formatPrice(o.total)}</div>
                 </div>
                 {isOpen && (
-                  <div className="ad-order__body">
+                  <div className="pnl-order__body">
                     {(o.items || []).map((it, i) => (
-                      <div className="ad-order__item" key={i}>
+                      <div className="pnl-order__item" key={i}>
                         <span>{it.qty}x {it.name}{it.variant ? ` · ${it.variant}` : ""} <span style={{ color: "var(--pp-ink-soft)" }}>({it.brand})</span></span>
                         <span>{it.line_total != null ? formatPrice(it.line_total) : ""}</span>
                       </div>
                     ))}
-                    {o.comentario && <div className="ad-order__item"><span>Comentario</span><span>{o.comentario}</span></div>}
+                    {o.comentario && <div className="pnl-order__item"><span>Comentario</span><span>{o.comentario}</span></div>}
                   </div>
                 )}
               </div>
@@ -541,18 +541,18 @@ function Shell({ onLogout }) {
   const [tab, setTab] = useState("productos");
   return (
     <React.Fragment>
-      <header className="ad-header">
-        <div className="ad-header__inner">
+      <header className="pnl-header">
+        <div className="pnl-header__inner">
           <img src="assets/logo-truck-full-pub.png" alt="P&P Distribuidora" />
-          <div className="ad-header__title">Panel de administración</div>
-          <button className="ad-logout" onClick={onLogout}>Cerrar sesión</button>
+          <div className="pnl-header__title">Panel de administración</div>
+          <button className="pnl-logout" onClick={onLogout}>Cerrar sesión</button>
         </div>
-        <nav className="ad-tabs">
-          <button className={"ad-tab" + (tab === "productos" ? " on" : "")} onClick={() => setTab("productos")}>Productos</button>
-          <button className={"ad-tab" + (tab === "ventas" ? " on" : "")} onClick={() => setTab("ventas")}>Ventas</button>
+        <nav className="pnl-tabs">
+          <button className={"pnl-tab" + (tab === "productos" ? " on" : "")} onClick={() => setTab("productos")}>Productos</button>
+          <button className={"pnl-tab" + (tab === "ventas" ? " on" : "")} onClick={() => setTab("ventas")}>Ventas</button>
         </nav>
       </header>
-      <main className="ad-main">
+      <main className="pnl-main">
         {tab === "productos" ? <ProductsTab /> : <SalesTab />}
       </main>
     </React.Fragment>
@@ -569,7 +569,7 @@ function App() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  if (session === undefined) return <div className="ad-loading">Cargando…</div>;
+  if (session === undefined) return <div className="pnl-loading">Cargando…</div>;
   if (!session) return <Login onLoggedIn={() => {}} />;
   return <Shell onLogout={() => sb.auth.signOut()} />;
 }

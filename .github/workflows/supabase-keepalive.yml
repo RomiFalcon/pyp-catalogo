@@ -1,0 +1,26 @@
+# Consulta un producto cada dos días para que Supabase (plan gratuito) no pause
+# el proyecto por inactividad. Usa la URL y la anon key públicas de
+# catalog/supabaseClient.js, así no hay que mantenerlas en dos lugares.
+name: Mantener activo Supabase
+
+on:
+  schedule:
+    - cron: "17 12 */2 * *" # 12:17 UTC (9:17 en Argentina)
+  workflow_dispatch: # permite correrlo a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Leer un producto
+        run: |
+          url=$(grep -oP 'SUPABASE_URL = "\K[^"]+' catalog/supabaseClient.js)
+          key=$(grep -oP 'SUPABASE_ANON_KEY = "\K[^"]+' catalog/supabaseClient.js)
+          curl --fail --show-error --silent --retry 3 --max-time 30 \
+            "$url/rest/v1/products?select=id&limit=1" \
+            -H "apikey: $key"
